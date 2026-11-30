@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>월 고정비 &amp; 새는 돈 계산기 | 지안이 먼저 해봄</title>
+<meta name="description" content="가입 없이 30초. 이번 달 수입과 고정비만 넣으면 고정비 비율, 남는 돈, 1년에 새는 돈이 바로 계산돼요. 새는 돈 체크리스트 10가지 포함.">
+<meta name="theme-color" content="#FBF6EC">
+<meta property="og:title" content="월 고정비 &amp; 새는 돈 계산기 | 지안이 먼저 해봄">
+<meta property="og:description" content="가입 없이 30초. 고정비 비율과 1년에 새는 돈이 숫자로 보여요.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --cream:#FBF6EC;
+  --cream2:#F5EBD9;
+  --paper:#FFFFFF;
+  --sage:#5F7A5F;
+  --sage-d:#3E5742;
+  --sage-l:#E7EFE3;
+  --sage-m:#A9BFA4;
+  --sun:#F2C34A;
+  --sun-l:#FCEFC0;
+  --ink:#2B2924;
+  --muted:#7B7466;
+  --line:#EAE0CD;
+  --warn:#BE6440;
+  --ok:#4F7A58;
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","맑은 고딕",sans-serif;
+  font-size:16px;
+  line-height:1.55;
+  letter-spacing:-0.01em;
+  -webkit-font-smoothing:antialiased;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+.wrap{max-width:440px;margin:0 auto;padding:0 18px}
+a{color:inherit}
+strong{font-weight:800}
+
+/* ---------- 상단 브랜드 ---------- */
+.top{display:flex;align-items:center;gap:8px;padding:18px 0 6px;font-size:13px;color:var(--sage-d);font-weight:700}
+.nib{width:20px;height:20px;border-radius:6px;background:var(--sage);position:relative;flex:0 0 auto}
+.nib::after{content:"";position:absolute;left:6px;top:4px;width:4px;height:11px;background:var(--sun);border-radius:2px;transform:rotate(18deg)}
+.top span.dot{width:3px;height:3px;border-radius:50%;background:var(--sage-m)}
+
+/* ---------- 히어로 ---------- */
+.hero{padding:10px 0 22px}
+.chip{
+  display:inline-block;background:var(--sun-l);color:#7A5B12;
+  font-size:12px;font-weight:700;letter-spacing:-0.01em;
+  padding:6px 11px;border-radius:999px;margin-bottom:14px;
+}
+h1{
+  font-size:27px;line-height:1.32;margin:0 0 12px;letter-spacing:-0.035em;font-weight:800;
+}
+h1 .soft{color:var(--sage)}
+.hero p{margin:0;color:#5B564C;font-size:15px}
+.byline{margin-top:14px;font-size:12.5px;color:var(--muted)}
+.byline b{color:var(--sage-d);font-weight:700}
+
+/* ---------- 카드 공통 ---------- */
+.card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px 16px;
+  margin:0 0 14px;
+  box-shadow:0 2px 0 rgba(87,71,38,.03);
+}
+.step{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:800;letter-spacing:.02em;
+  color:var(--sage-d);background:var(--sage-l);
+  padding:5px 10px;border-radius:999px;margin-bottom:10px;
+}
+.step.free{background:var(--sun-l);color:#7A5B12}
+.step.paid{background:#EFE3CF;color:#6B5227}
+h2{font-size:19px;margin:0 0 4px;letter-spacing:-0.03em;font-weight:800}
+.sub{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+
+/* ---------- 입력 ---------- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:700;color:#4A453C;margin-bottom:6px}
+.money{display:flex;align-items:center;border:1px solid var(--line);background:#FFFDF8;border-radius:12px;padding:0 12px}
+.money input{
+  flex:1;border:0;background:transparent;outline:none;
+  font:inherit;font-size:19px;font-weight:800;letter-spacing:-0.02em;
+  padding:11px 0;color:var(--ink);text-align:right;min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+.money .won{font-size:14px;color:var(--muted);font-weight:700;padding-left:6px}
+.money:focus-within{border-color:var(--sage-m);box-shadow:0 0 0 3px rgba(169,191,164,.25)}
+.hint{font-size:11.5px;color:var(--muted);margin-top:5px}
+
+.group-title{display:flex;align-items:center;justify-content:space-between;margin:16px 0 4px}
+.group-title h3{font-size:12.5px;margin:0;color:var(--sage-d);font-weight:800;letter-spacing:0}
+.row{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:9px 0;border-bottom:1px dashed #EFE7D6;
+}
+.row:last-child{border-bottom:0}
+.row .name{flex:1;min-width:0;font-size:14px;font-weight:600}
+.row .name em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:1px}
+.row .inp{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin-top:-2px}
+.row input{
+  width:104px;border:0;border-bottom:1px solid #E2D8C4;background:transparent;outline:none;
+  font:inherit;font-size:15px;font-weight:700;text-align:right;padding:4px 0;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.row input:focus{border-bottom-color:var(--sage)}
+.row .u{font-size:12px;color:var(--muted);width:14px}
+.row input::placeholder{color:#C4BBA9;font-weight:500}
+
+.actions{display:flex;gap:8px;margin-top:14px}
+.btn-ghost{
+  flex:1;appearance:none;border:1px solid var(--line);background:#FFFDF8;color:#5A5449;
+  font:inherit;font-size:13px;font-weight:700;padding:11px 10px;border-radius:12px;cursor:pointer;
+}
+.btn-ghost.primary{background:var(--sage-l);border-color:#CFDECA;color:var(--sage-d)}
+.btn-ghost:active{transform:translateY(1px)}
+
+/* ---------- 결과 ---------- */
+.result{
+  margin-top:16px;background:#F7F4EB;border:1px solid #EBE2CF;border-radius:16px;padding:14px;
+}
+.result-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.result-top .t{font-size:12px;font-weight:800;color:var(--sage-d);letter-spacing:.01em}
+.result-top .e{font-size:11px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:#fff;border:1px solid #EDE4D1;border-radius:12px;padding:11px 11px 10px}
+.t-label{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.t-val{display:block;font-size:21px;line-height:1.2;letter-spacing:-0.04em;font-variant-numeric:tabular-nums}
+.t-val.neg{color:var(--warn)}
+.t-val.empty{color:#C6BCA4;font-size:18px;letter-spacing:0}
+.bar{height:6px;border-radius:99px;background:#E9E1D0;margin:8px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--sage);transition:width .25s ease}
+.bar i.warn{background:var(--sun)}
+.bar i.over{background:var(--warn)}
+.t-sub{display:block;font-size:11px;color:var(--muted);line-height:1.45;margin-top:3px}
+.leak{
+  margin-top:8px;background:var(--sage-d);color:#F6F2E7;border-radius:12px;padding:12px 13px;
+}
+.leak .t-label{color:#CBD9C5}
+.leak strong{display:block;font-size:24px;letter-spacing:-0.04em;font-variant-numeric:tabular-nums;line-height:1.25}
+.leak p{margin:4px 0 0;font-size:11.5px;color:#D7E2D1;line-height:1.45}
+.mini{margin:10px 0 0;font-size:11.5px;color:var(--muted);text-align:center}
+
+/* ---------- 체크리스트 ---------- */
+.check{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 0;border-bottom:1px dashed #EFE7D6;cursor:pointer;user-select:none;
+}
+.check:last-of-type{border-bottom:0}
+.check input{position:absolute;opacity:0;width:0;height:0}
+.box{
+  flex:0 0 auto;width:21px;height:21px;border-radius:7px;border:1.5px solid #D8CDB7;background:#FFFDF8;
+  margin-top:1px;position:relative;transition:background .15s ease,border-color .15s ease;
+}
+.box::after{
+  content:"";position:absolute;left:6px;top:3px;width:5px;height:10px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg);opacity:0;
+}
+.check input:checked + .box{background:var(--sage);border-color:var(--sage)}
+.check input:checked + .box::after{opacity:1}
+.check input:focus-visible + .box{box-shadow:0 0 0 3px rgba(169,191,164,.4)}
+.ctext{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.4}
+.ctext em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.check input:checked ~ .ctext{color:#7C8C79}
+.camt{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--sage-d);font-variant-numeric:tabular-nums;padding-top:2px}
+.check-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:12px;background:var(--sun-l);border-radius:12px;padding:12px 13px;
+}
+.check-foot .cf-t{font-size:11.5px;font-weight:700;color:#7A5B12}
+.check-foot .cf-v{font-size:16px;font-weight:800;color:#5A430F;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
+.check-foot .cf-r{text-align:right}
+.note{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+/* ---------- 브리지 ---------- */
+.bridge{padding:6px 4px 18px;text-align:left}
+.bridge h2{font-size:18px;margin-bottom:8px}
+.bridge p{margin:0 0 8px;font-size:14px;color:#55503F}
+.bridge p.small{font-size:12.5px;color:var(--muted)}
+
+/* ---------- 판매 카드 ---------- */
+.pcard{border-radius:var(--radius);padding:18px 16px;margin:0 0 14px;border:1px solid var(--line)}
+.pcard.step2{background:linear-gradient(180deg,#EDF3E9 0%,#E9F0E4 100%);border-color:#D6E2CF}
+.pcard.step3{background:linear-gradient(180deg,#FDF3D6 0%,#FCEBC0 100%);border-color:#F0DFAE}
+.pcard h3{font-size:18px;margin:0 0 6px;letter-spacing:-0.03em;line-height:1.35;font-weight:800}
+.pcard .price{font-size:13px;font-weight:800;color:var(--sage-d);margin-bottom:12px}
+.pcard.step3 .price{color:#7A5B12}
+.ptag{display:inline-block;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#fff;color:var(--sage-d);margin-bottom:10px;border:1px solid rgba(95,122,95,.18)}
+.pcard.step3 .ptag{color:#7A5B12;border-color:rgba(122,91,18,.2)}
+.plist{list-style:none;margin:0 0 14px;padding:0}
+.plist li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.55;margin-bottom:6px;color:#413E35}
+.plist li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--sage-m)}
+.pcard.step3 .plist li::before{background:#E0B94B}
+.pcard.step3 .plist li{color:#4A412C}
+.plist li b{font-weight:800}
+/* 판매 카드 내부 텍스트 링크 */
+.linkline{
+  display:block;text-decoration:none;margin-top:10px;padding:11px 12px;
+  border:1px dashed rgba(62,87,66,.32);border-radius:12px;
+  font-size:13px;font-weight:700;color:var(--sage-d);line-height:1.45;
+}
+.linkline span{color:#5F7A5F;font-weight:600;font-size:11.5px;display:block;margin-top:2px}
+.btn{
+  display:block;text-align:center;text-decoration:none;
+  background:var(--sage-d);color:#FBF8EE;font-weight:800;font-size:15px;
+  padding:14px 12px;border-radius:14px;letter-spacing:-0.02em;
+  box-shadow:0 2px 0 rgba(46,66,49,.18);
+}
+.btn:active{transform:translateY(1px)}
+.btn.sun{background:#3E3A2A;color:#FCEFC0;box-shadow:0 2px 0 rgba(62,58,42,.2)}
+.btn small{display:block;font-weight:600;font-size:11.5px;opacity:.8;margin-top:2px}
+.btn.outline{
+  background:transparent;color:var(--sage-d);border:1.5px solid rgba(62,87,66,.28);
+  box-shadow:none;margin-top:8px;font-size:13.5px;padding:11px 12px;
+}
+.items{list-style:none;margin:0 0 14px;padding:0;background:rgba(255,255,255,.62);border-radius:12px;border:1px solid rgba(122,91,18,.12)}
+.items li{border-bottom:1px solid rgba(122,91,18,.1)}
+.items li:last-child{border-bottom:0}
+.items a{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:11px 12px;text-decoration:none;align-items:start}
+.items .it-n{font-size:13.5px;font-weight:700;color:#3E3A2A;line-height:1.4}
+.items .it-p{font-size:12px;font-weight:800;color:#6B5227;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
+.items .it-d{grid-column:1 / -1;font-size:11px;color:#6A6046;font-weight:500;margin-top:2px;line-height:1.45}
+.pnote{margin:10px 0 0;font-size:11.5px;color:#6E6647;line-height:1.5}
+
+/* ---------- 푸터 ---------- */
+footer{padding:10px 4px 40px;font-size:11.5px;color:var(--muted);line-height:1.6}
+footer .flinks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+footer .flinks a{
+  text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:6px 11px;font-size:12px;font-weight:700;color:#4F4A3E;
+}
+footer p{margin:0 0 7px}
+footer .fine{font-size:11px;line-height:1.6;color:#8B8375}
+footer .cc{margin-top:14px;font-size:11px;color:#9A9284}
+@media (max-width:360px){
+  h1{font-size:24px}
+  .t-val{font-size:19px}
+  .leak strong{font-size:21px}
+  .row input{width:88px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <span class="nib" aria-hidden="true"></span>
+    <span>지안이 먼저 해봄</span>
+    <span class="dot" aria-hidden="true"></span>
+    <span style="font-weight:600;color:#7B7466">생활 템플릿</span>
+  </div>
+
+  <header class="hero">
+    <span class="chip">가입 없이 · 저장 없이 30초</span>
+    <h1>월 고정비 &amp; <span class="soft">새는 돈</span> 계산기</h1>
+    <p>카드값은 나가는데 어디서 새는지 모르겠다면, 이번 달 수입과 고정비만 넣어 보세요. 고정비가 수입의 몇 %인지, 1년이면 얼마가 새는지 바로 나와요.</p>
+    <p class="byline">만든 사람 · <b>한지안</b> (생활경제 실전 에디터)</p>
+  </header>
+
+  <!-- ============ STEP 1 : 계산기 ============ -->
+  <section class="card" id="calc">
+    <span class="step free">STEP 1 · 무료</span>
+    <h2>내 숫자 넣어보기</h2>
+    <p class="sub">대략 넣어도 돼요. 나중에 다시 넣어보면 돼요.</p>
+
+    <div class="field">
+      <label for="income">이번 달 수입 (세후)</label>
+      <div class="money">
+        <input id="income" type="text" inputmode="numeric" autocomplete="off" value="" aria-describedby="incomeHint">
+        <span class="won">원</span>
+      </div>
+      <div class="hint" id="incomeHint">월급·부수입을 다 합쳐서 넣어 주세요.</div>
+    </div>
+
+    <div class="group-title">
+      <h3>고정 지출 — 매달 같은 이름으로 나가는 돈</h3>
+    </div>
+    <div class="row">
+      <span class="name">주거비<em>월세 · 관리비 · 대출이자</em></span>
+      <span class="inp"><input type="text" inputmode="numeric" data-num aria-label="주거비"><span class="u">원</span></span>
+    </div>
+    <div class="row">
+      <span class="name">통신비<em>휴대폰 · 인터넷 · TV</em></span>
+      <span class="inp"><input type="text" inputmode="numeric" data-num aria-label="통신비"><span class="u">원</span></span>
+    </div>
+    <div class="row">
+      <span class="name">보험 · 연금<em>건강 · 자동차 · 연금저축</em></span>
+      <span class="inp"><input type="text" inputmode="numeric" data-num aria-label="보험과 연금"><span class="u">원</span></span>
+    </div>
+    <div class="row">
+      <span class="name">구독 · 멤버십<em>OTT · 음악 · 클라우드 · 쿠팡</em></span>
+      <span class="inp"><input type="text" inputmode="numeric" data-num aria-label="구독과 멤버십"><span class="u">원</span></span>
+    </div>
+    <div class="row">
+      <span class="name">교통 · 주유<em>정기권 · 기름값</em></span>
+      <span class="inp"><input type="text" inputmode="numeric" data-num aria-label="교통과 주유"><span class="u">원</span></span>
+    </div>
+
+    <div class="group-title">
+      <h3>변동 지출 — 달마다 달라지는 돈</h3>
+    </div>
+    <div class="row">
+      <span class="name">식비 · 장보기</span>
+      <span class="inp"><input type="text" inputmode="numeric" data-num aria-label="식비와 장보기"><span class="u">원</span></span>
+    </div>
+    <div class="row">
+      <span class="name">외식 · 배달</span>
+      <span class="inp"><input type="text" inputmode="numeric" data-num aria-label="외식과 배달"><span class="u">원</span></span>
+    </div>
+    <div class="row">
+      <span class="name">쇼핑 · 취미 · 기타</span>
+      <span class="inp"><input type="text" inputmode="numeric" data-num aria-label="쇼핑과 취미 기타"><span class="u">원</span></span>
+    </div>
+
+    <div class="actions">
+      <button class="btn-ghost primary" type="button" id="fillSample">예시로 먼저 보기</button>
+      <button class="btn-ghost" type="button" id="clearAll">다 지우기</button>
+    </div>
+
+    <div class="result" id="result">
+      <div class="result-top">
+        <span class="t">지금 내 숫자</span>
+        <span class="e">입력하면 바로 바뀌어요</span>
+      </div>
+      <div class="tiles">
+        <div class="tile">
+          <span class="t-label">고정비 비율</span>
+          <strong class="t-val" id="ratio">—</strong>
+          <div class="bar"><i id="barfill"></i></div>
+          <span class="t-sub" id="ratioNote">수입을 넣으면 계산돼요</span>
+        </div>
+        <div class="tile">
+          <span class="t-label">이번 달 남는 돈</span>
+          <strong class="t-val" id="balance">—</strong>
+          <span class="t-sub" id="balanceNote">수입 − 지출</span>
+          <span class="t-sub" id="spendNote">지출 합계 0원</span>
+        </div>
+      </div>
+      <div class="leak">
+        <span class="t-label">1년 동안 새는 돈 (아래 체크 기준)</span>
+        <strong id="yearLeak">0원</strong>
+        <p id="leakNote">아래 체크리스트에서 하나씩 체크해 보세요.</p>
+      </div>
+      <p class="mini" id="fixedYear">고정비만 1년이면 0원</p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 1 : 체크리스트 ============ -->
+  <section class="card" id="checklist">
+    <span class="step free">STEP 1 · 무료</span>
+    <h2>새는 돈 체크리스트 10</h2>
+    <p class="sub">내 얘기 같으면 체크해 보세요. 체크한 만큼 1년 절약액으로 합산돼요.</p>
+
+    <label class="check"><input type="checkbox" class="ck" data-save="9900"><span class="box" aria-hidden="true"></span><span class="ctext">안 쓰는데 켜둔 구독·멤버십 정리<em>쿠팡 · 넷플릭스 · 음악 · 클라우드</em></span><span class="camt">9,900원</span></label>
+    <label class="check"><input type="checkbox" class="ck" data-save="15000"><span class="box" aria-hidden="true"></span><span class="ctext">통신 요금제 다시 고르기<em>알뜰폰 · 결합할인 · 약정 끝난 폰</em></span><span class="camt">15,000원</span></label>
+    <label class="check"><input type="checkbox" class="ck" data-save="12000"><span class="box" aria-hidden="true"></span><span class="ctext">배달 최소주문 맞추려 더 담기<em>한 번에 3,000~5,000원이 붙어요</em></span><span class="camt">12,000원</span></label>
+    <label class="check"><input type="checkbox" class="ck" data-save="25000"><span class="box" aria-hidden="true"></span><span class="ctext">커피·편의점 소액결제 줄이기<em>하루 한 잔이면 한 달 3만 원</em></span><span class="camt">25,000원</span></label>
+    <label class="check"><input type="checkbox" class="ck" data-save="6900"><span class="box" aria-hidden="true"></span><span class="ctext">무료체험 끝난 자동결제 찾기<em>카드 명세서에서 같은 이름 찾기</em></span><span class="camt">6,900원</span></label>
+    <label class="check"><input type="checkbox" class="ck" data-save="10000"><span class="box" aria-hidden="true"></span><span class="ctext">중복 보험·특약 한 번 점검<em>안 쓰는 특약만 빼도 달라져요</em></span><span class="camt">10,000원</span></label>
+    <label class="check"><input type="checkbox" class="ck" data-save="20000"><span class="box" aria-hidden="true"></span><span class="ctext">장보기 대용량·단가 비교<em>100g 단가로 보면 판단이 쉬워요</em></span><span class="camt">20,000원</span></label>
+    <label class="check"><input type="checkbox" class="ck" data-save="8000"><span class="box" aria-hidden="true"></span><span class="ctext">카드 포인트·캐시백·환급금 챙기기<em>잠들어 있는 내 돈 찾기</em></span><span class="camt">8,000원</span></label>
+    <label class="check"><input type="checkbox" class="ck" data-save="20000"><span class="box" aria-hidden="true"></span><span class="ctext">72시간 충동구매 보류 규칙<em>장바구니에 넣고 사흘 뒤 결정</em></span><span class="camt">20,000원</span></label>
+    <label class="check"><input type="checkbox" class="ck" data-save="7000"><span class="box" aria-hidden="true"></span><span class="ctext">월말 15분 결산으로 빠진 결제 찾기<em>명세서와 통장을 한 번만 맞춰보기</em></span><span class="camt">7,000원</span></label>
+
+    <div class="check-foot">
+      <div><div class="cf-t">체크한 절약액</div><div class="cf-v" id="checkMonth">월 0원</div></div>
+      <div class="cf-r"><div class="cf-t">1년으로 치면</div><div class="cf-v" id="checkYear">0원</div></div>
+    </div>
+    <p class="note">표시된 금액은 흔한 경우로 잡은 예상치예요. 내 상황에 맞게 생각하면서 체크해 주세요.</p>
+  </section>
+
+  <div class="bridge">
+    <h2>여기까지는 무료예요</h2>
+    <p>계산기는 <b>“지금 어디서 새는지”</b>까지만 알려줘요. 무엇부터 끊을지 정하고, 4주 동안 하나씩 실행하고, 월말에 결산하는 건 종이와 엑셀이 더 편해요.</p>
+    <p class="small">그래서 그다음 단계만 아래에 두 개로 나눠 뒀어요. 필요 없으면 여기서 닫으셔도 돼요.</p>
+  </div>
+
+  <!-- ============ STEP 2 ============ -->
+  <section class="pcard step2">
+    <span class="ptag">STEP 2 · 가볍게 시작</span>
+    <h3>월 고정비 30만 원 줄이는<br>4주 점검표</h3>
+    <div class="price">3,900원 · A4 29쪽 PDF</div>
+    <ul class="plist">
+      <li><b>1주차</b> 구독·통신비 대청소 — 숨은 정기결제 12가지, 판정 기준 4개, 전수조사 시트</li>
+      <li><b>2주차</b> 장보기·배달 구조조정 — 1인분 실단가, 7일 식단표, 충동구매 5규칙</li>
+      <li><b>3주차</b> 공과금·포인트·환급금 회수 — 잠든 내 돈 찾는 순서</li>
+      <li><b>4주차</b> 유지 시스템 — 월말 15분 결산표, 13항목 절감 조합표, 연간 절감액 계산</li>
+    </ul>
+    <a class="btn" href="https://litt.ly/jian.tried" target="_blank" rel="noopener">리틀리에서 받기 · 3,900원<small>결제하면 PDF로 바로 받아요</small></a>
+    <a class="linkline" href="https://litt.ly/jian.tried" target="_blank" rel="noopener">같은 가격 · 2027 새해 루틴 &amp; 미니멀 가계부 플래너 →<span>고정비·변동비 가계부, 무지출 챌린지, 월말 정산까지 한 권 (3,900원)</span></a>
+    <p class="pnote">인쇄해서 손으로 채우는 4주 체크북이에요.</p>
+  </section>
+
+  <!-- ============ STEP 3 ============ -->
+  <section class="pcard step3">
+    <span class="ptag">STEP 3 · 한 번에 끝내기</span>
+    <h3>자동으로 합산되는<br>가계부 자료실</h3>
+    <div class="price">크몽에서 한 편 10,000원 · 필요한 것만 골라 담기</div>
+    <ul class="plist">
+      <li>값만 바꾸면 표와 차트가 같이 움직이는 <b>엑셀 가계부</b>(6시트)</li>
+      <li>12개월 요약·저축률·구독 24칸 점검이 한 파일에</li>
+      <li>기록이 쌓이면 <b>월말 결산이 5분</b>으로 줄어요</li>
+    </ul>
+    <ul class="items">
+      <li><a href="https://kmong.com/gig/865619" target="_blank" rel="noopener"><span class="it-n">월 고정비·생활비 자동계산 가계부 엑셀</span><span class="it-p">10,000원</span><span class="it-d">대시보드 · 구독점검 · 4주 절감 트래커</span></a></li>
+      <li><a href="https://kmong.com/gig/865567" target="_blank" rel="noopener"><span class="it-n">투자 없이 월 고정비 30만 원 줄이는 4주 점검표</span><span class="it-p">10,000원</span><span class="it-d">같은 주제 풀버전 · A4 29쪽</span></a></li>
+      <li><a href="https://kmong.com/gig/868769" target="_blank" rel="noopener"><span class="it-n">통장쪼개기 무지출 챌린지 저축 플래너</span><span class="it-p">10,000원</span><span class="it-d">월급날 다섯 통장에 나누기 · 26쪽</span></a></li>
+      <li><a href="https://kmong.com/gig/865873" target="_blank" rel="noopener"><span class="it-n">2027 올인원 디지털 다이어리 + 만다라트 플래너</span><span class="it-p">10,000원</span><span class="it-d">가계부·독서·습관 한 권 · 30쪽</span></a></li>
+    </ul>
+    <a class="btn sun" href="https://kmong.com/@한지안" target="_blank" rel="noopener">크몽에서 전체 자료 보기 →<small>살림 · 가계부 · 육아 · 업무 템플릿 90여 편</small></a>
+    <p class="pnote">크몽 결제 시 수수료 4.5%(부가세 포함)가 더해져요. 디지털 파일이라 받은 뒤에는 취소가 어려우니, 위 목록에서 필요한 것만 골라 주세요.</p>
+  </section>
+
+  <footer>
+    <div class="flinks">
+      <a href="https://litt.ly/jian.tried" target="_blank" rel="noopener">리틀리</a>
+      <a href="https://kmong.com/@한지안" target="_blank" rel="noopener">크몽</a>
+      <a href="https://www.threads.net/@jian.tried" target="_blank" rel="noopener">스레드 @jian.tried</a>
+    </div>
+    <p><b>입력한 숫자는 이 브라우저 안에서만 계산돼요.</b> 어디에도 저장하거나 보내지 않고, 새로고침하면 사라져요. 회원가입도 없어요.</p>
+    <p class="fine">이 계산기는 기록과 계산을 돕는 도구예요. 금융·투자·보험 상품에 대한 조언이 아니고, 결과는 참고용 예상치예요. 체크리스트의 금액은 흔한 경우로 잡은 예시이며 실제 절약액과 다를 수 있어요.</p>
+    <p class="cc">© 2026 지안이 먼저 해봄 · 한지안</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var num = function(v){
+    var d = String(v || "").replace(/[^0-9]/g, "");
+    if(!d) return 0;
+    d = d.replace(/^0+(?=\d)/, "");
+    return Math.min(parseInt(d, 10) || 0, 999999999);
+  };
+  var comma = function(n){ return n.toLocaleString("ko-KR"); };
+  var won = function(n){ return comma(n) + "원"; };
+
+  var incomeEl = document.getElementById("income");
+  var numEls = Array.prototype.slice.call(document.querySelectorAll("input[data-num]"));
+  var ckEls = Array.prototype.slice.call(document.querySelectorAll("input.ck"));
+
+  var ratioEl = document.getElementById("ratio");
+  var ratioNote = document.getElementById("ratioNote");
+  var barFill = document.getElementById("barfill");
+  var balanceEl = document.getElementById("balance");
+  var balanceNote = document.getElementById("balanceNote");
+  var spendNote = document.getElementById("spendNote");
+  var yearLeakEl = document.getElementById("yearLeak");
+  var leakNote = document.getElementById("leakNote");
+  var fixedYearEl = document.getElementById("fixedYear");
+  var checkMonthEl = document.getElementById("checkMonth");
+  var checkYearEl = document.getElementById("checkYear");
+
+  // 숫자 입력: 콤마 자동, 커서 위치 유지
+  function attachFormatting(el){
+    el.addEventListener("input", function(){
+      var raw = el.value;
+      var caret = el.selectionStart || raw.length;
+      var digitsBefore = raw.slice(0, caret).replace(/[^0-9]/g, "").length;
+      var n = num(raw);
+      el.value = n ? comma(n) : "";
+      var pos = 0, seen = 0;
+      while(pos < el.value.length && seen < digitsBefore){
+        if(el.value[pos] >= "0" && el.value[pos] <= "9") seen++;
+        pos++;
+      }
+      try { el.setSelectionRange(pos, pos); } catch(e){}
+      update();
+    });
+  }
+  attachFormatting(incomeEl);
+  numEls.forEach(attachFormatting);
+
+  function values(){
+    return numEls.map(function(el){ return num(el.value); });
+  }
+
+  function update(){
+    var income = num(incomeEl.value);
+    var v = values();
+    var fixed = v.slice(0, 5).reduce(function(a, b){ return a + b; }, 0);
+    var variable = v.slice(5).reduce(function(a, b){ return a + b; }, 0);
+    var total = fixed + variable;
+    var savings = ckEls.reduce(function(a, el){
+      return a + (el.checked ? parseInt(el.dataset.save, 10) || 0 : 0);
+    }, 0);
+
+    // 월 절약액 / 1년
+    checkMonthEl.textContent = "월 " + won(savings);
+    checkYearEl.textContent = won(savings * 12);
+    yearLeakEl.textContent = won(savings * 12);
+    leakNote.textContent = savings > 0
+      ? "한 달 " + won(savings) + " × 12개월. 1년 뒤 통장이 이만큼 달라져요."
+      : "아래 체크리스트에서 하나씩 체크해 보세요.";
+
+    if(income > 0){
+      var ratio = (fixed / income) * 100;
+      ratioEl.textContent = ratio.toFixed(0) + "%";
+      ratioEl.className = "t-val";
+      barFill.style.width = Math.min(ratio, 100) + "%";
+      barFill.className = ratio > 50 ? "over" : (ratio > 40 ? "warn" : "");
+      if(ratio > 50){
+        ratioNote.textContent = "절반을 넘었어요. 끊을 것부터 찾아보세요.";
+      } else if(ratio > 40){
+        ratioNote.textContent = "조금 높아요. 구독·통신비부터 보세요.";
+      } else {
+        ratioNote.textContent = "안정권이에요. 새는 돈만 막으면 돼요.";
+      }
+    } else {
+      ratioEl.textContent = "0%";
+      ratioEl.className = "t-val empty";
+      barFill.style.width = "0%";
+      barFill.className = "";
+      ratioNote.textContent = "월 수입을 넣으면 바로 계산돼요";
+    }
+
+    var balance = income - total;
+    spendNote.textContent = total > 0 ? "지출 합계 " + won(total) : "지출 합계 0원";
+    if(income > 0 || total > 0){
+      balanceEl.textContent = (balance < 0 ? "−" : "") + won(Math.abs(balance));
+      balanceEl.className = "t-val" + (balance < 0 ? " neg" : "");
+      if(savings > 0){
+        var after = balance + savings;
+        balanceNote.textContent = "다 막으면 " + (after < 0 ? "−" : "") + won(Math.abs(after));
+      } else {
+        balanceNote.textContent = balance < 0 ? "지출이 수입보다 많아요" : "수입 − 지출";
+      }
+    } else {
+      balanceEl.textContent = "0원";
+      balanceEl.className = "t-val empty";
+      balanceNote.textContent = "수입 − 지출";
+    }
+
+    fixedYearEl.textContent = fixed > 0
+      ? "고정 지출만 1년이면 " + won(fixed * 12)
+      : "고정 지출을 넣으면 1년 합계도 보여드려요";
+  }
+
+  ckEls.forEach(function(el){ el.addEventListener("change", update); });
+
+  // 예시 값
+  document.getElementById("fillSample").addEventListener("click", function(){
+    incomeEl.value = comma(3200000);
+    var sample = [550000, 89000, 130000, 42000, 80000, 420000, 180000, 120000];
+    numEls.forEach(function(el, i){
+      el.value = sample[i] ? comma(sample[i]) : "";
+    });
+    ckEls.forEach(function(el, i){ el.checked = i < 3; });
+    update();
+    document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  // 지우기
+  document.getElementById("clearAll").addEventListener("click", function(){
+    incomeEl.value = "";
+    numEls.forEach(function(el){ el.value = ""; });
+    ckEls.forEach(function(el){ el.checked = false; });
+    update();
+  });
+
+  update();
+})();
+</script>
+<noscript>
+  <p style="padding:16px;background:#FCEFC0;border-radius:12px;font-size:13px">계산기는 자바스크립트로 움직여요. 브라우저에서 자바스크립트를 켜면 바로 쓸 수 있어요.</p>
+</noscript>
+</body>
+</html>
